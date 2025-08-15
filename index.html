@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aotearoa Explorer – Easy Mode</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #e0f7fa, #ffffff);
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+
+    h1 {
+      color: #00796b;
+      font-size: 6vw;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 2px #004d40;
+    }
+
+    h2 {
+      font-size: 5vw;
+      color: #004d40;
+      margin: 20px 0;
+    }
+
+    .option {
+      display: block;
+      width: 80%;
+      max-width: 300px;
+      margin: 10px auto;
+      padding: 14px;
+      font-size: 5vw;
+      border-radius: 12px;
+      border: 2px solid #00796b;
+      background-color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.3s, transform 0.2s;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .option:hover {
+      background-color: #b2dfdb;
+      transform: scale(1.05);
+    }
+
+    .correct {
+      background-color: #a5d6a7 !important;
+    }
+
+    .wrong {
+      background-color: #ef9a9a !important;
+    }
+
+    #feedback, #fact {
+      font-size: 4vw;
+      margin-top: 15px;
+      transition: opacity 0.5s;
+    }
+
+    #score {
+      font-size: 4vw;
+      margin-top: 10px;
+      color: #00695c;
+    }
+
+    footer {
+      margin-top: 30px;
+      font-size: 3vw;
+      color: #004d40;
+    }
+  </style>
+</head>
+<body>
+  <h1>Aotearoa Explorer</h1>
+  <p style="font-size:4vw;">Which place is this in English?</p>
+  <h2 id="question">Loading...</h2>
+  <div id="options"></div>
+  <p id="feedback"></p>
+  <p id="fact"></p>
+  <p id="score">Score: 0 / 0</p>
+
+  <footer>Created by Diveej © 2025</footer>
+
+  <script>
+    const places = [
+      {
+        maori: "Tāmaki Makaurau",
+        english: "Auckland",
+        wrong: "Wellington",
+        fact: "Tāmaki Makaurau means 'desired by many'."
+      },
+      {
+        maori: "Ōtautahi",
+        english: "Christchurch",
+        wrong: "Rotorua",
+        fact: "Ōtautahi was named after a Māori chief called Tautahi."
+      },
+      {
+        maori: "Te Whanganui-a-Tara",
+        english: "Wellington",
+        wrong: "Hamilton",
+        fact: "It means 'The great harbour of Tara'."
+      }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let total = 0;
+
+    function loadPlace() {
+      const p = places[current];
+      document.getElementById("question").textContent = p.maori;
+      document.getElementById("feedback").textContent = "";
+      document.getElementById("fact").textContent = "";
+
+      const optionsDiv = document.getElementById("options");
+      optionsDiv.innerHTML = "";
+
+      const choices = shuffle([p.english, p.wrong]);
+
+      choices.forEach(choice => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = choice;
+        btn.onclick = () => checkAnswer(choice, p.english, p.fact, btn);
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, correct, fact, btn) {
+      const feedback = document.getElementById("feedback");
+      const allButtons = document.querySelectorAll(".option");
+
+      allButtons.forEach(b => {
+        b.disabled = true;
+        b.style.cursor = "default";
+      });
+
+      total++;
+
+      if (selected === correct) {
+        score++;
+        feedback.textContent = "✅ Ka pai! Correct!";
+        feedback.style.color = "green";
+        btn.classList.add("correct");
+      } else {
+        feedback.textContent = "❌ Aroha mai! Try again.";
+        feedback.style.color = "red";
+        btn.classList.add("wrong");
+      }
+
+      document.getElementById("fact").textContent = "🧠 " + fact;
+      document.getElementById("score").textContent = `Score: ${score} / ${total}`;
+
+      setTimeout(() => {
+        current = (current + 1) % places.length;
+        loadPlace();
+      }, 2500);
+    }
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    loadPlace();
+  </script>
+</body>
+</html>
