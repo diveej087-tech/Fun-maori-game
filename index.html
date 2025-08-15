@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kupu Flip – Memory Match</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(to bottom, #e0f7fa, #e8f5e9);
+      text-align: center;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #0277bd;
+      font-size: 6vw;
+      margin-bottom: 10px;
+      text-shadow: 1px 1px 2px #004d40;
+    }
+    #game {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .card {
+      background-color: #ffffff;
+      border: 2px solid #0277bd;
+      border-radius: 10px;
+      font-size: 3.5vw;
+      padding: 20px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      height: 100px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.1);
+    }
+    .flipped {
+      background-color: #b2ebf2;
+    }
+    .matched {
+      background-color: #a5d6a7;
+      cursor: default;
+    }
+    #score {
+      font-size: 4vw;
+      margin-top: 20px;
+      color: #004d40;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Kupu Flip</h1>
+  <p style="font-size:4vw;">Match the Māori word to its English meaning!</p>
+  <div id="game"></div>
+  <p id="score">Matches: 0</p>
+
+  <script>
+    const pairs = [
+      { maori: "Aroha", english: "Love" },
+      { maori: "Kai", english: "Food" },
+      { maori: "Wai", english: "Water" },
+      { maori: "Rākau", english: "Tree" },
+      { maori: "Tamariki", english: "Children" }
+    ];
+
+    let cards = [];
+    let flipped = [];
+    let matches = 0;
+
+    function setupGame() {
+      cards = [];
+      flipped = [];
+      matches = 0;
+      document.getElementById("score").textContent = "Matches: 0";
+
+      pairs.forEach(pair => {
+        cards.push({ text: pair.maori, match: pair.english });
+        cards.push({ text: pair.english, match: pair.maori });
+      });
+
+      cards = shuffle(cards);
+
+      const gameDiv = document.getElementById("game");
+      gameDiv.innerHTML = "";
+
+      cards.forEach((card, index) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.dataset.index = index;
+        div.textContent = "";
+        div.onclick = () => flipCard(index, div);
+        gameDiv.appendChild(div);
+      });
+    }
+
+    function flipCard(index, div) {
+      if (flipped.length === 2 || div.classList.contains("matched") || div.classList.contains("flipped")) return;
+
+      div.textContent = cards[index].text;
+      div.classList.add("flipped");
+      flipped.push({ index, div });
+
+      if (flipped.length === 2) {
+        const [card1, card2] = flipped;
+        if (cards[card1.index].match === cards[card2.index].text) {
+          card1.div.classList.add("matched");
+          card2.div.classList.add("matched");
+          matches++;
+          document.getElementById("score").textContent = `Matches: ${matches}`;
+          flipped = [];
+        } else {
+          setTimeout(() => {
+            card1.div.textContent = "";
+            card2.div.textContent = "";
+            card1.div.classList.remove("flipped");
+            card2.div.classList.remove("flipped");
+            flipped = [];
+          }, 1000);
+        }
+      }
+    }
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    setupGame();
+  </script>
+</body>
+</html>
